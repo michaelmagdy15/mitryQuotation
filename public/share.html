@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quotation — MITRIXO</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=DM+Sans:opsz,wght@9..40,300..700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+
+<main class="share-shell">
+  <div class="share-topbar">
+    <div>
+      <div class="brand-mark" id="share-brand-name" style="font-size:20px;">MITRIXO</div>
+      <div id="share-quote-meta" style="font-family:var(--mono); font-size:10px; color:var(--text-muted); letter-spacing:0.12em; text-transform:uppercase;">Loading quotation…</div>
+    </div>
+    <div class="actions">
+      <span id="share-status-badge" class="status-badge status-sent">SENT</span>
+      <button id="btn-share-pdf" class="btn-primary hidden" type="button">Download PDF</button>
+    </div>
+  </div>
+
+  <div id="share-error" class="auth-card hidden" style="text-align:center;">
+    <div class="auth-eyebrow">QUOTATION UNAVAILABLE</div>
+    <h2 class="auth-title" style="font-size:24px;">Link Not Found</h2>
+    <p id="share-error-msg" class="auth-desc" style="margin-bottom:0;">This quotation link may have expired or been disabled.</p>
+  </div>
+
+  <div id="share-content" class="hidden" style="width:100%; display:flex; flex-direction:column; align-items:center;">
+    <div class="preview-frame share-doc-wrap">
+      <div class="quote-doc" id="share-quote-doc"></div>
+    </div>
+
+    <section class="share-response-card" id="share-response-card">
+      <h3>Respond to this Quotation</h3>
+      <p id="share-response-desc" style="font-size:13px; color:var(--text-soft); margin-bottom:14px;">
+        Confirm approval to kick off the project, or send feedback / request revisions below.
+      </p>
+      <label for="share-note">Note / Feedback (optional)</label>
+      <textarea id="share-note" placeholder="Any comments, timeline notes, or revision requests…"></textarea>
+      <div class="share-response-actions">
+        <button id="btn-accept" class="btn-primary" type="button">Accept Quotation</button>
+        <button id="btn-decline" class="btn-danger" type="button">Request Changes / Decline</button>
+      </div>
+      <div id="share-response-confirmed" class="hidden" style="margin-top:14px; font-family:var(--mono); font-size:11px; color:var(--accent);"></div>
+    </section>
+  </div>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script src="/pdf.js"></script>
+<script src="/share.js"></script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+name = "mitrixo-quotes"
+compatibility_date = "2026-01-01"
+pages_build_output_dir = "public"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "mitrixo-quotes-db"
+database_id = "26bb2999-ca14-4ec5-8b46-5a4dde30fbcb"

@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MITRIXO — Cloud Quotation Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=DM+Sans:opsz,wght@9..40,300..700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+
+<!-- AUTH GATE -->
+<div id="auth-screen" class="auth-screen hidden">
+  <div class="auth-card">
+    <div class="auth-eyebrow">MITRIXO · CLOUD PLATFORM</div>
+    <h1 class="auth-title">Quotation Studio</h1>
+    <p class="auth-desc">Sign in to create, manage, and share client quotations saved in Cloudflare D1.</p>
+    <form id="auth-form">
+      <div class="auth-field">
+        <label for="auth-user">Username</label>
+        <input id="auth-user" type="text" autocomplete="username" placeholder="michael" required>
+      </div>
+      <div class="auth-field">
+        <label for="auth-pass">Password</label>
+        <input id="auth-pass" type="password" autocomplete="current-password" placeholder="Enter admin password" required>
+      </div>
+      <button type="submit" class="btn-primary" id="btn-login" style="width:100%; margin-top:8px;">Sign In</button>
+      <div id="auth-error" class="auth-error hidden"></div>
+    </form>
+  </div>
+</div>
+
+<!-- MAIN STUDIO -->
+<div id="studio-shell" class="hidden">
+  <header class="app-header">
+    <div class="brand">
+      <div class="brand-mark" id="app-brand-mark">MITRIXO</div>
+      <div class="brand-sub">Quote Platform</div>
+      <div class="cloud-pill saved" id="cloud-status">
+        <span class="dot"></span>
+        <span id="cloud-status-text">Cloud Ready</span>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="btn-ghost" id="btn-load">Saved Quotes (<span id="saved-count">0</span>)</button>
+      <button class="btn-ghost" id="btn-new">New Quote</button>
+      <button class="btn-accent" id="btn-save">Save to Cloud</button>
+      <button class="btn-ghost" id="btn-share">Share Link</button>
+      <button class="btn-primary" id="btn-pdf">Download PDF</button>
+      <button class="btn-ghost btn-sm" id="btn-logout" title="Sign Out">Sign Out</button>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <!-- FORM PANE -->
+    <section class="form-pane">
+
+      <div id="client-activity-bar" class="client-activity-bar hidden">
+        <div class="client-activity-meta">
+          <span id="activity-status-pill" class="status-badge status-draft">DRAFT</span>
+          <span id="activity-views">0 views</span>
+          <span id="activity-responded"></span>
+        </div>
+        <div id="activity-note" class="client-activity-note hidden"></div>
+      </div>
+
+      <!-- Service template -->
+      <div class="section">
+        <div class="section-header">
+          <div class="section-label">Service Template</div>
+          <button class="btn-ghost btn-sm" id="btn-save-template" type="button">+ Save Current as Template</button>
+        </div>
+        <div class="service-picker" id="service-picker"></div>
+      </div>
+
+      <!-- Project -->
+      <div class="section">
+        <div class="section-label">Project</div>
+        <div class="field-grid">
+          <div class="field-full">
+            <label for="f-project-name">Project Name</label>
+            <input id="f-project-name" placeholder="e.g. Custom SaaS Platform for ACME Co.">
+          </div>
+          <div class="field-full">
+            <label for="f-project-desc">Brief / Scope Description</label>
+            <textarea id="f-project-desc" placeholder="Short description of what's being delivered…"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- Client -->
+      <div class="section">
+        <div class="section-label">Client</div>
+        <div class="field-grid">
+          <div>
+            <label for="f-client-name">Contact Name</label>
+            <input id="f-client-name" placeholder="Client Name">
+          </div>
+          <div>
+            <label for="f-client-company">Company</label>
+            <input id="f-client-company" placeholder="Optional">
+          </div>
+          <div class="field-full">
+            <label for="f-client-email">Email / Contact</label>
+            <input id="f-client-email" placeholder="client@email.com">
+          </div>
+        </div>
+      </div>
+
+      <!-- Branding -->
+      <div class="section">
+        <div class="section-label">Branding</div>
+        <div style="margin-bottom: 14px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+          <label style="margin: 0;">Preset</label>
+          <div class="segmented-toggle" id="brand-preset-toggle">
+            <button type="button" data-preset="mitrixo" class="active">MITRIXO</button>
+            <button type="button" data-preset="mitry_visuals">Mitry Visuals</button>
+            <button type="button" data-preset="custom">Custom</button>
+          </div>
+        </div>
+        <div class="field-grid">
+          <div>
+            <label for="f-brand-name">Brand Name</label>
+            <input id="f-brand-name" placeholder="MITRIXO">
+          </div>
+          <div>
+            <label for="f-brand-sub">Brand Subtitle</label>
+            <input id="f-brand-sub" placeholder="Enterprise Software & SaaS Studio · Cairo">
+          </div>
+          <div>
+            <label for="f-brand-email">Brand Email</label>
+            <input id="f-brand-email" placeholder="hello@mitrixo.com">
+          </div>
+          <div>
+            <label for="f-brand-phone">Brand Phone</label>
+            <input id="f-brand-phone" placeholder="+20 100 068 0580">
+          </div>
+          <div class="field-full">
+            <label for="f-brand-website">Website Footer</label>
+            <input id="f-brand-website" placeholder="mitrixo.com">
+          </div>
+        </div>
+      </div>
+
+      <!-- Quote metadata -->
+      <div class="section">
+        <div class="section-label">Quote Details</div>
+        <div class="field-grid three">
+          <div>
+            <label for="f-quote-num">Quote Number</label>
+            <input id="f-quote-num" placeholder="MTX-2026-001">
+          </div>
+          <div>
+            <label for="f-date">Date</label>
+            <input id="f-date" type="date">
+          </div>
+          <div>
+            <label for="f-valid">Valid Until</label>
+            <input id="f-valid" type="date">
+          </div>
+        </div>
+        <div class="field-grid" style="margin-top: 14px; align-items: end;">
+          <div>
+            <label>Currency</label>
+            <div class="segmented-toggle" id="currency-toggle">
+              <button type="button" data-cur="EGP" class="active">EGP</button>
+              <button type="button" data-cur="USD">USD</button>
+              <button type="button" data-cur="EUR">EUR</button>
+            </div>
+          </div>
+          <div>
+            <label for="f-status">Status</label>
+            <select id="f-status">
+              <option value="draft">Draft</option>
+              <option value="sent">Sent to Client</option>
+              <option value="accepted">Accepted</option>
+              <option value="declined">Declined</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Line items -->
+      <div class="section">
+        <div class="section-label">Line Items</div>
+        <div class="line-items" id="line-items"></div>
+        <button class="add-line" id="btn-add-line" type="button">+ Add Line Item</button>
+      </div>
+
+      <!-- Adjustments -->
+      <div class="section">
+        <div class="section-label">Adjustments</div>
+        <div class="field-grid">
+          <div>
+            <label for="f-discount">Discount (%)</label>
+            <input id="f-discount" type="number" min="0" max="100" step="0.5" value="0">
+          </div>
+          <div>
+            <label for="f-tax">Tax / VAT (%)</label>
+            <input id="f-tax" type="number" min="0" max="100" step="0.5" value="0">
+          </div>
+        </div>
+        <div class="totals-row"><span>Subtotal</span><span class="num" id="t-subtotal">0</span></div>
+        <div class="totals-row" id="row-discount" style="display:none;"><span>Discount</span><span class="num" id="t-discount">0</span></div>
+        <div class="totals-row" id="row-tax" style="display:none;"><span>Tax / VAT</span><span class="num" id="t-tax">0</span></div>
+        <div class="totals-row grand"><span>Total</span><span class="num" id="t-grand">0</span></div>
+      </div>
+
+      <!-- Terms -->
+      <div class="section">
+        <div class="section-label">Terms</div>
+        <div class="field-grid">
+          <div>
+            <label for="f-timeline">Timeline</label>
+            <input id="f-timeline" placeholder="e.g. 3–4 weeks from kickoff">
+          </div>
+          <div>
+            <label for="f-payment">Payment Terms</label>
+            <select id="f-payment">
+              <option value="50/50 — 50% upfront, 50% on delivery">50/50 — 50% upfront, 50% on delivery</option>
+              <option value="60/20/20 — 60% upfront, 20% halfway, 20% on delivery">60/20/20 — 60% upfront, 20% halfway, 20% on delivery</option>
+              <option value="60/10/30 — 60% upfront, 10% halfway, 30% on delivery">60/10/30 — 60% upfront, 10% halfway, 30% on delivery</option>
+              <option value="30/30/40 — staged payments across project milestones">30/30/40 — staged payments</option>
+              <option value="Quarterly upfront">Quarterly upfront</option>
+              <option value="100% upfront">100% upfront</option>
+              <option value="Net 15 days after delivery">Net 15 days after delivery</option>
+              <option value="Net 30 days after delivery">Net 30 days after delivery</option>
+              <option value="Custom — see notes">Custom — see notes</option>
+            </select>
+          </div>
+          <div class="field-full">
+            <label for="f-closing">Closing Note (optional)</label>
+            <textarea id="f-closing" placeholder="A short note to the client."></textarea>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- PREVIEW PANE -->
+    <aside class="preview-pane">
+      <div class="preview-label">
+        <span>Live PDF Preview</span>
+        <span id="preview-status">Auto-updating</span>
+      </div>
+      <div class="preview-frame">
+        <div class="quote-doc" id="quote-doc"></div>
+      </div>
+    </aside>
+  </main>
+</div>
+
+<!-- SAVED QUOTES CLOUD DASHBOARD DIALOG -->
+<div class="dialog-backdrop" id="dlg-saved">
+  <div class="dialog dialog-wide">
+    <div class="dialog-head">
+      <h3>Cloud Quotations</h3>
+      <button id="dlg-close" type="button">Close</button>
+    </div>
+
+    <div class="kpi-strip" id="kpi-strip">
+      <div class="kpi-card"><div class="kpi-label">Total</div><div class="kpi-val" id="kpi-total">0</div></div>
+      <div class="kpi-card"><div class="kpi-label">Accepted</div><div class="kpi-val" id="kpi-accepted">0</div></div>
+      <div class="kpi-card"><div class="kpi-label">Sent / Draft</div><div class="kpi-val" id="kpi-pending">0</div></div>
+      <div class="kpi-card"><div class="kpi-label">Client Views</div><div class="kpi-val" id="kpi-views">0</div></div>
+    </div>
+
+    <div id="import-banner" class="import-banner hidden">
+      <span>Found <strong id="import-count">0</strong> local browser quote(s) from the old offline builder.</span>
+      <button id="btn-import-local" class="btn-accent btn-sm" type="button">Import to Cloud</button>
+    </div>
+
+    <div class="dash-toolbar">
+      <input id="dash-search" class="dash-search" placeholder="Search client, project, or quote number…">
+      <div class="filter-chips" id="dash-filters">
+        <button type="button" class="filter-chip active" data-status="all">All</button>
+        <button type="button" class="filter-chip" data-status="draft">Draft</button>
+        <button type="button" class="filter-chip" data-status="sent">Sent</button>
+        <button type="button" class="filter-chip" data-status="accepted">Accepted</button>
+        <button type="button" class="filter-chip" data-status="declined">Declined</button>
+      </div>
+    </div>
+
+    <div class="saved-list" id="saved-list"></div>
+  </div>
+</div>
+
+<!-- SHARE LINK DIALOG -->
+<div class="dialog-backdrop" id="dlg-share">
+  <div class="dialog">
+    <div class="dialog-head">
+      <h3>Share with Client</h3>
+      <button id="dlg-share-close" type="button">Close</button>
+    </div>
+    <p style="font-size:13px; color:var(--text-soft);">
+      Send this private link to your client. They can view the formatted quotation, download the PDF, and accept or request changes directly.
+    </p>
+    <div class="share-box">
+      <input id="share-url-input" readonly>
+      <button id="btn-copy-share" class="btn-primary btn-sm" type="button">Copy</button>
+    </div>
+    <div class="toggle-row">
+      <div>
+        <div style="font-size:13px; font-weight:500;">Public Client Access</div>
+        <div style="font-size:11px; color:var(--text-muted);">Disable anytime to revoke client link access.</div>
+      </div>
+      <button id="btn-toggle-public" class="btn-sm" type="button">Enabled</button>
+    </div>
+    <div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+      <div style="display:flex; gap:8px;">
+        <button id="btn-mark-sent" class="btn-accent btn-sm" type="button">Mark as Sent</button>
+        <button id="btn-regen-link" class="btn-ghost btn-sm" type="button">Regenerate Link</button>
+      </div>
+      <a id="btn-open-share" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-sm">Open Client View ↗</a>
+    </div>
+  </div>
+</div>
+
+<!-- SAVE CUSTOM TEMPLATE DIALOG -->
+<div class="dialog-backdrop" id="dlg-template">
+  <div class="dialog">
+    <div class="dialog-head">
+      <h3>Save Service Template</h3>
+      <button id="dlg-tpl-close" type="button">Close</button>
+    </div>
+    <form id="tpl-form">
+      <div style="margin-bottom:14px;">
+        <label for="tpl-name">Template Name</label>
+        <input id="tpl-name" placeholder="e.g. Custom CRM + Mobile App" required>
+      </div>
+      <div style="margin-bottom:18px;">
+        <label for="tpl-meta">Subtitle / Badge</label>
+        <input id="tpl-meta" placeholder="e.g. From 45,000 EGP · 4 Weeks">
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button type="submit" class="btn-primary">Save Template</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="/templates.js"></script>
+<script src="/pdf.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>
